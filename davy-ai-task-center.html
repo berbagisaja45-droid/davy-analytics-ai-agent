@@ -1,0 +1,18 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Davy AI Office | Task Center</title><style>
+*{box-sizing:border-box}body{margin:0;background:#07111f;color:#eef5ff;font:15px system-ui;padding:18px}main{max-width:760px;margin:auto}header,.card{background:#112137;border:1px solid #2b4058;border-radius:16px;padding:18px;margin-bottom:14px}h1{margin:0 0 5px;font-size:22px}p,small{color:#9db0c8}form{display:grid;gap:10px}input,select,button{padding:12px;border-radius:10px;border:1px solid #38506b;background:#091625;color:#eef5ff;font:inherit}button{cursor:pointer;background:#0f766e;border:0;font-weight:700}.task{padding:13px 0;border-bottom:1px solid #2b4058}.task:last-child{border:0}.row{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}.task select{padding:8px}.delete{background:#542b3a}.stats{display:flex;gap:8px;flex-wrap:wrap}.pill{background:#091625;padding:7px 10px;border-radius:99px;color:#5eead4;font-size:12px}</style></head><body><main>
+<header><h1>🏢 Davy AI Office · Task Center</h1><p>Pengelolaan tugas tim virtual Davy AI</p><div class="stats"><span class="pill" id="total">0 tugas</span><span class="pill" id="open">0 belum selesai</span></div></header>
+<section class="card"><h2>Tambah tugas</h2><form id="form"><input id="title" required maxlength="160" placeholder="Contoh: Promosi buku Game Theory"><select id="agent"><option>AI Secretary</option><option>AI Marketing</option><option>AI Sales</option><option>AI Researcher</option><option>AI Data Analyst</option><option>Davy AI Manager</option><option>Human Operator</option></select><button>+ Tambah tugas</button></form></section>
+<section class="card"><h2>Daftar tugas</h2><div id="list"></div><small>Data tersimpan secara lokal di browser/perangkat ini.</small></section>
+<p><small>Versi awal Task Center. Sinkronisasi cloud Supabase dan eksekusi tugas otomatis AI belum diaktifkan.</small></p>
+</main><script>
+const key="davyOfficeTaskCenter_v1";let tasks=[];
+try{tasks=JSON.parse(localStorage.getItem(key)||"[]");if(!Array.isArray(tasks))tasks=[]}catch(e){tasks=[]}
+const $=id=>document.getElementById(id);
+function save(){localStorage.setItem(key,JSON.stringify(tasks))}
+function esc(s){return String(s).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]))}
+function draw(){$("total").textContent=tasks.length+" tugas";$("open").textContent=tasks.filter(t=>t.status!=="Selesai").length+" belum selesai";
+$("list").innerHTML=tasks.length?tasks.map(t=>'<div class="task"><div class="row"><b>'+esc(t.title)+'</b><button class="delete" data-del="'+t.id+'">Hapus</button></div><p>Penanggung jawab: '+esc(t.agent)+'</p><select data-status="'+t.id+'"><option '+(t.status==="Belum dimulai"?"selected":"")+' value="Belum dimulai">Belum dimulai</option><option '+(t.status==="Dalam proses"?"selected":"")+' value="Dalam proses">Dalam proses</option><option '+(t.status==="Selesai"?"selected":"")+' value="Selesai">Selesai</option></select></div>').join(""):'<p>Belum ada tugas. Tambahkan tugas pertama di atas.</p>';
+document.querySelectorAll("[data-status]").forEach(s=>s.onchange=()=>{const t=tasks.find(t=>t.id===s.dataset.status);if(t){t.status=s.value;save();draw()}});
+document.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{tasks=tasks.filter(t=>t.id!==b.dataset.del);save();draw()})}
+$("form").onsubmit=e=>{e.preventDefault();const title=$("title").value.trim();if(!title)return;tasks.unshift({id:String(Date.now()),title,agent:$("agent").value,status:"Belum dimulai",createdAt:new Date().toISOString()});save();draw();$("title").value=""};draw();
+</script></body></html>
