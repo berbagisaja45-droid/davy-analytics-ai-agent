@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Davy AI Office 3D</title>
+<meta name="description" content="Kantor virtual 3D Davy AI Office dengan tim AI dan pusat tugas.">
+<style>
+:root{--bg:#07111f;--panel:#101d2e;--line:#26384e;--text:#eef5ff;--muted:#9db0c8;--cyan:#5eead4;--blue:#60a5fa;--gold:#fbbf24}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 0,#172a43,#07111f 65%);color:var(--text);font:14px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px;border-bottom:1px solid var(--line);background:#081321d9;position:sticky;top:0;z-index:5;backdrop-filter:blur(12px)}
+.brand{display:flex;align-items:center;gap:10px}.logo{width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,#14b8a6,#2563eb);display:grid;place-items:center;font-weight:900}.brand h1{font-size:16px;margin:0}.brand small{display:block;color:var(--muted);font-size:11px}
+.header-actions{display:flex;gap:8px;align-items:center}.btn{border:1px solid #38506b;background:#14253a;color:var(--text);border-radius:10px;padding:9px 12px;cursor:pointer;font-weight:650}.btn.primary{background:linear-gradient(135deg,#0f766e,#2563eb);border:0}.btn:hover{filter:brightness(1.15)}
+main{max-width:1400px;margin:auto;padding:18px;display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px}
+.scene-wrap{position:relative;min-height:580px;border:1px solid var(--line);border-radius:18px;overflow:hidden;background:#0b1727;box-shadow:0 20px 60px #0004}.scene-top{position:absolute;z-index:2;top:14px;left:14px;right:14px;display:flex;justify-content:space-between;pointer-events:none;gap:10px}.pill{background:#081321d9;border:1px solid #334b64;border-radius:999px;padding:7px 11px;color:#d9e9fb;font-size:12px;backdrop-filter:blur(8px)}#scene{width:100%;height:100%;min-height:580px;display:block}.hint{position:absolute;bottom:12px;left:14px;color:#c0d1e5;background:#081321cc;border-radius:9px;padding:7px 10px;font-size:11px}
+.sidebar{display:flex;flex-direction:column;gap:12px}.panel{background:linear-gradient(180deg,#122137,#0d1929);border:1px solid var(--line);border-radius:16px;padding:15px}.panel h2{font-size:14px;margin:0 0 12px}.stats{display:grid;grid-template-columns:1fr 1fr;gap:9px}.stat{background:#0a1726;border:1px solid #20334a;border-radius:12px;padding:12px}.stat strong{font-size:23px;display:block}.stat span{font-size:11px;color:var(--muted)}
+.agent{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #20334a}.agent:last-child{border-bottom:0}.avatar{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:#1e3a5b;font-size:17px}.agent-info{flex:1;min-width:0}.agent-info b{display:block;font-size:12px}.agent-info small{color:var(--muted);font-size:11px}.status{font-size:10px;color:var(--cyan);background:#0b3435;border-radius:99px;padding:4px 7px}
+.task{padding:9px 0;border-bottom:1px solid #20334a;font-size:12px}.task:last-child{border:0}.task small{display:block;color:var(--muted);margin-top:3px}.progress{height:5px;background:#26384e;border-radius:99px;margin-top:8px;overflow:hidden}.progress i{display:block;height:100%;background:linear-gradient(90deg,#14b8a6,#60a5fa);width:60%}
+.notice{font-size:11px;color:#b9cbe0;background:#0a1726;border:1px dashed #38506b;border-radius:10px;padding:10px}
+footer{text-align:center;color:#8297b0;font-size:11px;padding:0 16px 18px}
+@media(max-width:900px){main{grid-template-columns:1fr;padding:10px}.scene-wrap,#scene{min-height:430px}.sidebar{display:grid;grid-template-columns:1fr 1fr}.sidebar .panel:first-child{grid-column:1/-1}}
+@media(max-width:560px){header{padding:12px}.brand h1{font-size:14px}.header-actions .btn{padding:8px;font-size:11px}main{padding:8px}.scene-wrap,#scene{min-height:360px}.sidebar{display:flex}.scene-top{flex-wrap:wrap}.hint{max-width:85%}}
+</style>
+</head>
+<body>
+<header><div class="brand"><div class="logo">DA</div><div><h1>Davy AI Office</h1><small>Virtual Office · 3D Prototype</small></div></div><div class="header-actions"><button class="btn" id="reset">Reset view</button><button class="btn primary" id="toggle">Pause agents</button></div></header>
+<main>
+<section class="scene-wrap"><div class="scene-top"><span class="pill">🏢 Kantor Digital Davy AI</span><span class="pill" id="clock">Office simulation · active</span></div><div id="scene"></div><div class="hint">Drag untuk memutar · scroll untuk zoom · klik agent untuk melihat peran</div></section>
+<aside class="sidebar">
+<section class="panel"><h2>Office overview</h2><div class="stats"><div class="stat"><strong id="agentCount">6</strong><span>AI team members</span></div><div class="stat"><strong id="taskCount">4</strong><span>Active tasks</span></div><div class="stat"><strong>1</strong><span>Human operator</span></div><div class="stat"><strong id="state">RUN</strong><span>Simulation status</span></div></div></section>
+<section class="panel"><h2>AI Employees</h2><div id="agents"></div></section>
+<section class="panel"><h2>Task Center</h2><div id="tasks"></div></section>
+<div class="notice">Demo 3D: pergerakan dan status karyawan masih simulasi. AI model, penyimpanan Supabase, serta tugas nyata perlu dihubungkan pada tahap integrasi berikutnya.</div>
+</aside>
+</main>
+<footer>Davy AI Office · Prototype 0.1 · Dibuat untuk pengembangan kantor AI virtual</footer>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import {OrbitControls} from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js';
+const container=document.querySelector('#scene');
+const scene=new THREE.Scene();scene.background=new THREE.Color('#0b1727');scene.fog=new THREE.Fog('#0b1727',18,42);
+const camera=new THREE.PerspectiveCamera(38,container.clientWidth/container.clientHeight,.1,100);camera.position.set(13,15,18);
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(container.clientWidth,container.clientHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;container.appendChild(renderer.domElement);
+const controls=new OrbitControls(camera,renderer.domElement);controls.target.set(0,0,0);controls.enableDamping=true;controls.maxPolarAngle=Math.PI*.48;controls.minDistance=8;controls.maxDistance=32;
+scene.add(new THREE.HemisphereLight(0xb8dcff,0x253044,2));
+const light=new THREE.DirectionalLight(0xfff2d5,3);light.position.set(8,15,7);light.castShadow=true;light.shadow.mapSize.set(2048,2048);scene.add(light);
+const mat=(color,roughness=.8)=>new THREE.MeshStandardMaterial({color,roughness});
+const floorMat=mat('#dce5ed'),wallMat=mat('#d5e0e8'),wood=mat('#b98250'),dark=mat('#25374b'),screen=mat('#162a42'),green=mat('#38bfa7'),blue=mat('#4d91d8'),gold=mat('#e8b64e');
+function box(w,h,d,m,x,y,z){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;scene.add(o);return o}
+box(20,.3,15,floorMat,0,-.2,0);
+box(20,4,.25,wallMat,0,1.8,-7.5);box(.25,4,15,wallMat,-10,1.8,0);box(.25,4,15,wallMat,10,1.8,0);
+for(let i=0;i<6;i++){box(2.5,1.4,.12,mat('#7bbfe5'),-7.4+i*2.95,2.1,-7.32);box(2.7,.12,.15,dark,-7.4+i*2.95,1.35,-7.28)}
+// department signs
+function label(text,x,z,color){const c=document.createElement('canvas');c.width=512;c.height=128;const ctx=c.getContext('2d');ctx.fillStyle=color;ctx.fillRect(0,0,512,128);ctx.fillStyle='#ffffff';ctx.font='bold 42px Arial';ctx.textAlign='center';ctx.fillText(text,256,80);const tex=new THREE.CanvasTexture(c);const mesh=new THREE.Mesh(new THREE.PlaneGeometry(3.2,.8),new THREE.MeshBasicMaterial({map:tex,transparent:false}));mesh.position.set(x,3.15,z);scene.add(mesh)}
+label('DAVY AI · MANAGEMENT',0,-7.25,'#203b59');label('MARKETING & SALES',-5,-4.2,'#147d7a');label('DATA & RESEARCH',5,-4.2,'#3567a8');
+// workstation modules
+const people=[];
+const roles=[['Davy AI Manager','🧠','Manager','#f4c95d'],['AI Secretary','📋','Administration','#4d91d8'],['AI Marketing','📣','Marketing','#38bfa7'],['AI Sales','🛍','Sales','#e8b64e'],['AI Researcher','🔎','Research','#9b83e8'],['AI Data Analyst','📊','Data','#d978a8']];
+const positions=[[-1.5,-4.6],[1.5,-4.6],[-6,-1.5],[-3.5,-1.5],[3.5,-1.5],[6,-1.5]];
+function person(x,z,color,index){
+ const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);
+ const body=new THREE.Mesh(new THREE.BoxGeometry(.48,.72,.35),mat(color));body.position.y=.72;body.castShadow=true;g.add(body);
+ const head=new THREE.Mesh(new THREE.SphereGeometry(.23,16,12),mat('#e9bd98'));head.position.y=1.25;head.castShadow=true;g.add(head);
+ const hair=new THREE.Mesh(new THREE.SphereGeometry(.235,16,8,0,Math.PI*2,0,Math.PI*.52),mat('#28313d'));hair.position.y=1.31;g.add(hair);
+ const legs=new THREE.Mesh(new THREE.BoxGeometry(.4,.42,.3),mat('#34475e'));legs.position.y=.22;g.add(legs);
+ const badge=new THREE.Mesh(new THREE.BoxGeometry(.18,.12,.03),mat('#f8fafc'));badge.position.set(0,.82,.19);g.add(badge);
+ g.userData={index,home:new THREE.Vector3(x,0,z),phase:Math.random()*6};return g;
+}
+positions.forEach((p,i)=>{
+ const [name,emoji,role,color]=roles[i];const x=p[0],z=p[1];
+ // desk and legs
+ box(1.65,.14,1.05,wood,x,.95,z);box(.12,.9,.12,dark,x-.65,.45,z-.35);box(.12,.9,.12,dark,x+.65,.45,z-.35);box(.12,.9,.12,dark,x-.65,.45,z+.35);box(.12,.9,.12,dark,x+.65,.45,z+.35);
+ box(.72,.48,.08,screen,x,.95+ .35,z-.28);box(.58,.32,.025,mat('#65b6d9'),x,1.3,z-.23);box(.38,.04,.25,dark,x,1.04,z+.05);
+ const plant=new THREE.Mesh(new THREE.CylinderGeometry(.12,.16,.22,8),mat('#a66a43'));plant.position.set(x+.55,1.12,z+.3);scene.add(plant);const leaves=new THREE.Mesh(new THREE.SphereGeometry(.22,8,8),green);leaves.position.set(x+.55,1.38,z+.3);scene.add(leaves);
+ const g=person(x,z+.65,color,i);people.push(g);
+});
+ // waiting / collaboration table
+box(2.6,.18,1.2,wood,0,.75,2.8);for(const x of [-1,1])for(const z of [2.4,3.2])box(.15,.7,.15,dark,x,.35,z);
+for(let i=0;i<4;i++){const chair=box(.55,.5,.5,blue,-1.9+i*1.25,0,2.8);chair.position.y=.35}
+const taskData=[['Rapikan data Kantor Davy AI','AI Secretary · Administrasi'],['Promosi buku Game Theory','AI Marketing · Pemasaran'],['Rekap penjualan buku','AI Sales · Penjualan'],['Analisis laporan mingguan','AI Data Analyst · Analisis']];
+document.querySelector('#agents').innerHTML=roles.map((r,i)=>'<div class="agent"><div class="avatar">'+r[1]+'</div><div class="agent-info"><b>'+r[0]+'</b><small>'+r[2]+'</small></div><span class="status">READY</span></div>').join('');
+document.querySelector('#tasks').innerHTML=taskData.map((t,i)=>'<div class="task">◉ '+t[0]+'<small>'+t[1]+'</small><div class="progress"><i style="width:'+(25+i*17)+'%"></i></div></div>').join('');
+let running=true;document.querySelector('#toggle').onclick=()=>{running=!running;document.querySelector('#toggle').textContent=running?'Pause agents':'Resume agents';document.querySelector('#state').textContent=running?'RUN':'PAUSE';document.querySelector('#clock').textContent=running?'Office simulation · active':'Office simulation · paused'};
+document.querySelector('#reset').onclick=()=>{camera.position.set(13,15,18);controls.target.set(0,0,0);controls.update()};
+const raycaster=new THREE.Raycaster(),mouse=new THREE.Vector2();renderer.domElement.addEventListener('click',e=>{const r=renderer.domElement.getBoundingClientRect();mouse.x=((e.clientX-r.left)/r.width)*2-1;mouse.y=-((e.clientY-r.top)/r.height)*2+1;raycaster.setFromCamera(mouse,camera);const hits=raycaster.intersectObjects(people,true);if(hits.length){let o=hits[0].object;while(o.parent&&!o.userData.index&&o.parent!==scene)o=o.parent;const ix=o.userData.index;if(ix!==undefined)alert(roles[ix][0]+'\nDivisi: '+roles[ix][2]+'\nStatus: Demo / simulasi')}})
+function resize(){const w=container.clientWidth,h=container.clientHeight;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h)}window.addEventListener('resize',resize);
+const clock=new THREE.Clock();function animate(){requestAnimationFrame(animate);const t=clock.getElapsedTime();if(running)people.forEach((p,i)=>{p.position.x=p.userData.home.x+Math.sin(t*.45+p.userData.phase)*.13;p.position.z=p.userData.home.z+Math.cos(t*.38+p.userData.phase)*.09;p.rotation.y=Math.sin(t*.3+i)*.08});controls.update();renderer.render(scene,camera)}animate();
+</script>
+</body></html>
