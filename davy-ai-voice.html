@@ -24,7 +24,16 @@ function setStatus(t){$("status").textContent=t}function safe(t){return String(t
 function bubble(role,text){const d=document.createElement("div");d.className="bubble "+role;d.textContent=(role==="user"?"Anda: ":"DAVY: ")+text;$("chat").appendChild(d);d.scrollIntoView({block:"end"})}
 async function connect(){const url=$("url").value.trim().replace(/\/$/,""),anon=$("anon").value.trim(),email=$("email").value.trim(),password=$("password").value;if(!url||!anon||!email||!password){$("connection").textContent="Isi URL, key, email, dan password.";return}client=window.supabase.createClient(url,anon);const {data,error}=await client.auth.signInWithPassword({email,password});if(error){$("connection").textContent="Gagal masuk: "+error.message;return}localStorage.setItem("davyVoiceConfig",JSON.stringify({url,anon,email}));$("connection").textContent="Terhubung sebagai "+data.user.email;setStatus("Supabase Auth aktif.")}
 $("connect").onclick=connect;$("logout").onclick=async()=>{if(client)await client.auth.signOut();client=null;$("connection").textContent="Keluar dari sesi."};
-async function send(){const text=$("prompt").value.trim();if(!text)return;if(!client){setStatus("Hubungkan Supabase dan login terlebih dahulu.");return}const {data:{session}}=await client.auth.getSession();if(!session){setStatus("Sesi berakhir. Login ulang.");return}bubble("user",text);$("prompt").value="";setStatus("DAVY sedang memproses...");$("send").disabled=true;try{const {data,error}=await client.functions.invoke("davy-office-chat",{body:{message:text}});if(error)throw error;lastAnswer=data.reply||"Tidak ada jawaban.";bubble("assistant",lastAnswer);setStatus("Jawaban diterima.");}catch(e){setStatus("Belum berhasil: "+(e.message||String(e))+" — periksa deployment Edge Function dan secrets.")}finally{$("send").disabled=false}}
+async function send(){const text=$("prompt").value.trim();if(!text)return;if(!client){setStatus("Hubungkan Supabase dan login terlebih dahulu.");return}const {data:{session}}=await client.auth.getSession();if(!session){setStatus("Sesi berakhir. Login ulang.");return}bubble("user",text);$("prompt").value="";setStatus("DAVY sedang memproses...");$("send").disabled=true;try{const {data,error}=await client.functions.invoke("davy-office-chat",{body:{message:text}});if(error)throw error;lastAnswer=data.reply||"Tidak ada jawaban.";bubble("assistant",lastAnswer);setStatus("Jawaban diterima.");}
+catch(e){
+  let detail = e.message || String(e);
+  try {
+    const body = await e.context.json();
+    if (body && body.error) detail = body.error;
+  } catch (_) {}
+  setStatus("Belum berhasil: " + detail);
+}
+
 $("send").onclick=send;$("prompt").addEventListener("keydown",e=>{if(e.key==="Enter")send()});
 $("speak").onclick=()=>{if(!lastAnswer){setStatus("Belum ada jawaban untuk dibacakan.");return}if(!("speechSynthesis"in window)){setStatus("Text-to-speech tidak didukung browser ini.");return}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(lastAnswer);u.lang="id-ID";speechSynthesis.speak(u)};
 $("stop").onclick=()=>speechSynthesis?.cancel();
